@@ -1,0 +1,120 @@
+<div class="modal-backdrop" [@backdrop] (click)="close()"></div>
+<div class="modal" [@modal] role="dialog" aria-modal="true" aria-label="My Listings">
+
+  <div class="modal-header">
+    <h2>My Listings</h2>
+    <button class="close-btn" (click)="close()" aria-label="Close">&#x2715;</button>
+  </div>
+
+  <!-- Loading -->
+  @if (loadingList()) {
+    <div class="state-msg">Loading your listings…</div>
+  }
+
+  <!-- Error -->
+  @if (listError()) {
+    <div class="error-banner">{{ listError() }}</div>
+  }
+
+  <!-- Empty -->
+  @if (!loadingList() && !listError() && submissions().length === 0) {
+    <div class="state-msg muted">You haven't added any sales yet.</div>
+  }
+
+  <!-- List -->
+  @for (s of submissions(); track s.id) {
+    <div class="listing-card" [class.is-editing]="editingId() === s.id">
+
+      <!-- View mode -->
+      @if (editingId() !== s.id) {
+        <div class="listing-view">
+          <div class="listing-info">
+            <span class="listing-title">{{ s.title }}</span>
+            <span class="listing-meta">{{ s.address }}</span>
+            <span class="listing-meta">
+              {{ formatDate(s.startDate) }}
+              @if (s.endDate) { – {{ formatDate(s.endDate) }} }
+            </span>
+            <span class="type-chip-sm" [attr.data-type]="s.saleType">{{ s.saleType }}</span>
+          </div>
+          <div class="listing-actions">
+            <button class="icon-btn edit-btn" (click)="startEdit(s)" title="Edit">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button class="icon-btn delete-btn" (click)="requestDelete(s.id)" title="Delete">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Delete confirm -->
+        @if (confirmDeleteId() === s.id) {
+          <div class="delete-confirm">
+            <span>Remove this listing permanently?</span>
+            <div class="confirm-btns">
+              <button class="btn-ghost" (click)="cancelDelete()" [disabled]="deleteLoading()">Cancel</button>
+              <button class="btn-danger" (click)="confirmDelete()" [disabled]="deleteLoading()">
+                @if (deleteLoading()) { Removing… } @else { Remove }
+              </button>
+            </div>
+          </div>
+        }
+      }
+
+      <!-- Edit mode -->
+      @if (editingId() === s.id) {
+        <div class="edit-form">
+          <div class="field">
+            <label>Title <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="editTitle" maxlength="120" />
+          </div>
+          <div class="field">
+            <label>Address <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="editAddress" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Start Date <span class="req">*</span></label>
+              <input type="date" [(ngModel)]="editStartDate" />
+            </div>
+            <div class="field">
+              <label>End Date</label>
+              <input type="date" [(ngModel)]="editEndDate" [min]="editStartDate || today" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Sale Type</label>
+            <div class="type-chips">
+              @for (t of saleTypes; track t.value) {
+                <button type="button" class="type-chip" [class.active]="editSaleType === t.value" (click)="editSaleType = t.value">
+                  {{ t.label }}
+                </button>
+              }
+            </div>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea [(ngModel)]="editDescription" rows="2" maxlength="1000"></textarea>
+          </div>
+          <div class="field">
+            <label>Image URL</label>
+            <input type="url" [(ngModel)]="editImageUrl" placeholder="https://…" />
+          </div>
+
+          @if (editError()) {
+            <div class="error-banner">{{ editError() }}</div>
+          }
+
+          <div class="edit-actions">
+            <button class="btn-ghost" (click)="cancelEdit()" [disabled]="editLoading()">Cancel</button>
+            <button class="btn-primary" (click)="saveEdit()" [disabled]="editLoading() || !editTitle.trim() || !editAddress.trim() || !editStartDate">
+              @if (editLoading()) { <span class="spinner"></span> } @else { Save Changes }
+            </button>
+          </div>
+        </div>
+      }
+
+    </div>
+  }
+
+</div>

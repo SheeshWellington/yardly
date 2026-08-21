@@ -1,0 +1,60 @@
+<div class="modal-backdrop" [@backdrop] (click)="close()"></div>
+<div class="modal" [@modal] role="dialog" aria-modal="true" aria-label="Facebook Settings">
+  <div class="modal-header">
+    <h2>Facebook Settings</h2>
+    <button class="close-btn" (click)="close()" aria-label="Close">&#x2715;</button>
+  </div>
+
+  <div class="status-row">
+    <span class="status-badge" [class]="'badge-' + status">
+      <span class="dot"></span>
+      <ng-container [ngSwitch]="status">
+        <span *ngSwitchCase="'valid'">Connected</span>
+        <span *ngSwitchCase="'expired'">Cookie expired — action needed</span>
+        <span *ngSwitchCase="'invalid'">Invalid cookie</span>
+        <span *ngSwitchDefault>Not connected</span>
+      </ng-container>
+    </span>
+  </div>
+
+  <div class="warning-banner" *ngIf="status === 'expired' || status === 'invalid'">
+    Your Facebook cookie has expired or is invalid. Facebook cookies typically last 30–90 days.
+    Follow the instructions below to get a new one.
+  </div>
+
+  <div class="instructions-toggle" (click)="toggleInstructions()">
+    <span>How to get your Facebook cookies</span>
+    <span class="chevron" [class.open]="instructionsOpen()">&#x25BE;</span>
+  </div>
+  <div class="instructions" *ngIf="instructionsOpen()">
+    <ol>
+      <li>Log in to Facebook in Chrome or Edge</li>
+      <li>Open DevTools — press <kbd>F12</kbd></li>
+      <li>Go to the <strong>Application</strong> tab</li>
+      <li>In the left sidebar expand <strong>Cookies</strong> → select <code>https://www.facebook.com</code></li>
+      <li>Find and copy the values for: <code>c_user</code>, <code>xs</code>, <code>datr</code>, <code>sb</code></li>
+      <li>Paste them below in this format:</li>
+    </ol>
+    <code class="example">c_user=XXXXXX; xs=XXXXXX; datr=XXXXXX; sb=XXXXXX</code>
+  </div>
+
+  <div class="field">
+    <label for="cookie-input">Paste your cookie string</label>
+    <textarea
+      id="cookie-input"
+      [(ngModel)]="cookieText"
+      rows="3"
+      placeholder="c_user=...; xs=...; datr=...; sb=..."
+    ></textarea>
+  </div>
+
+  <div class="error-banner" *ngIf="error()">{{ error() }}</div>
+
+  <div class="modal-actions">
+    <button class="btn-secondary" (click)="close()">Cancel</button>
+    <button class="btn-primary" (click)="save()" [disabled]="loading() || !cookieText.trim()">
+      <span *ngIf="!loading()">Save &amp; Validate</span>
+      <span *ngIf="loading()" class="spinner"></span>
+    </button>
+  </div>
+</div>

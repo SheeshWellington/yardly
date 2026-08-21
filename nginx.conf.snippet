@@ -1,0 +1,22 @@
+server {
+    listen 443 ssl;
+    server_name raspberrypi.local;
+
+    ssl_certificate     /home/pi/yardly/certs/raspberrypi.local.pem;
+    ssl_certificate_key /home/pi/yardly/certs/raspberrypi.local-key.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+
+    location / {
+        proxy_pass         http://localhost:3000;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-Proto https;
+    }
+}
+
+server {
+    listen 80;
+    server_name raspberrypi.local;
+    return 301 https://$host$request_uri;
+}

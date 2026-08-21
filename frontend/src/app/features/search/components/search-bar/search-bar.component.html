@@ -1,0 +1,65 @@
+<div class="search-bar">
+  <div class="input-wrap">
+    <mat-icon class="input-icon">search</mat-icon>
+    <input
+      class="address-input"
+      type="text"
+      placeholder="Enter address, city, or zip..."
+      [(ngModel)]="addressInput"
+      (ngModelChange)="onInputChange($event)"
+      (keydown)="onKeydown($event)"
+      (focus)="showSuggestions = suggestions.length > 0"
+      [disabled]="geocoding$"
+      aria-label="Search address"
+      autocomplete="off"
+    />
+    @if (geocoding$) {
+      <mat-spinner class="input-spinner" diameter="18" />
+    }
+    @if (showSuggestions) {
+      <ul class="suggestions-dropdown" [@dropdown] role="listbox">
+        @for (s of suggestions; track s.label; let i = $index) {
+          <li
+            class="suggestion-item"
+            [class.active]="i === activeIndex"
+            role="option"
+            (mousedown)="selectSuggestion(s)"
+          >
+            <mat-icon class="suggestion-icon">place</mat-icon>
+            <span>{{ s.label }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <button
+    class="gps-btn"
+    [class.locating]="gpsLoading"
+    (click)="onGpsClick()"
+    [disabled]="gpsLoading"
+    matTooltip="Use my current location"
+  >
+    @if (gpsLoading) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>my_location</mat-icon>
+    }
+  </button>
+
+  <button class="search-btn" (click)="onAddressSearch()" [disabled]="!addressInput.trim()">
+    Search
+  </button>
+
+  <div class="radius-group">
+    <span class="radius-label">Radius:</span>
+    <mat-slider min="1" max="100" step="1" class="radius-slider">
+      <input
+        matSliderThumb
+        [value]="radius"
+        (valueChange)="onRadiusChange($event)"
+      />
+    </mat-slider>
+    <span class="radius-value">{{ radius }} mi</span>
+  </div>
+</div>

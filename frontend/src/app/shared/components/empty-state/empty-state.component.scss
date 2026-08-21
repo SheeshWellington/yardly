@@ -1,0 +1,50 @@
+@keyframes emptyIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  height: 100%;
+  animation: emptyIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  .icon-wrap {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+
+    .icon {
+      font-size: 40px;
+      width: 40px; height: 40px;
+      color: var(--color-muted);
+    }
+  }
+
+  .title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-on-surface);
+    margin: 0 0 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin: 0 0 8px;
+    max-width: 280px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--color-border);
+    margin: 0;
+    max-width: 260px;
+  }
+}

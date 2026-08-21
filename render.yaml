@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: yardsale-finder
+    env: node
+    buildCommand: npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: ESTATESALES_API_KEY
+        sync: false
+    autoDeploy: true

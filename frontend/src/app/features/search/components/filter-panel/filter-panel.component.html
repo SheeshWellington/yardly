@@ -1,0 +1,138 @@
+<div class="filter-panel">
+  <div class="panel-header">
+    <span class="panel-title">Filters</span>
+    @if (hasActiveFilters) {
+      <button class="clear-btn" (click)="clearAll()">Clear all</button>
+    }
+  </div>
+
+  <!-- ── Saved / Going / Attended toggles ── -->
+  <div class="filter-section">
+    <div class="toggle-row">
+      <button
+        class="saved-toggle"
+        [class.active]="showFavoritesOnly"
+        (click)="onToggleFavoritesOnly()"
+      >
+        <mat-icon>{{ showFavoritesOnly ? 'favorite' : 'favorite_border' }}</mat-icon>
+        Saved
+      </button>
+      <button
+        class="saved-toggle"
+        [class.active]="showGoingOnly"
+        (click)="onToggleGoingOnly()"
+      >
+        <mat-icon>event_available</mat-icon>
+        Going
+      </button>
+      <button
+        class="saved-toggle"
+        [class.active]="showAttendedOnly"
+        (click)="onToggleAttendedOnly()"
+      >
+        <mat-icon>task_alt</mat-icon>
+        Attended
+      </button>
+    </div>
+  </div>
+
+  <mat-divider />
+
+  <!-- ── Sort ── -->
+  <div class="filter-section">
+    <label class="section-label">Sort by</label>
+    <div class="sort-options">
+      <button class="sort-opt" [class.active]="sortBy === 'distance'" (click)="onSortChange('distance')">
+        <mat-icon>near_me</mat-icon> Distance
+      </button>
+      <button class="sort-opt" [class.active]="sortBy === 'date'" (click)="onSortChange('date')">
+        <mat-icon>event</mat-icon> Date
+      </button>
+    </div>
+  </div>
+
+  <mat-divider />
+
+  <!-- ── Sale type ── -->
+  <div class="filter-section">
+    <label class="section-label">Sale type</label>
+    <div class="type-chips">
+      @for (type of saleTypes; track type.value) {
+        <button
+          class="type-chip"
+          [class.selected]="selectedType === type.value"
+          [attr.data-type]="type.value"
+          (click)="onTypeSelect(type.value)"
+        >
+          {{ type.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <mat-divider />
+
+  <!-- ── Date range ── -->
+  <div class="filter-section">
+    <label class="section-label">Date range</label>
+    <div class="date-inputs">
+      <div class="date-field-wrap">
+        <label class="date-label" for="fromDate">From</label>
+        <input id="fromDate" type="date" class="date-input"
+          [value]="store.searchParams().startDate ?? ''"
+          (change)="onStartDate($any($event.target).value)" />
+      </div>
+      <div class="date-field-wrap">
+        <label class="date-label" for="toDate">To</label>
+        <input id="toDate" type="date" class="date-input"
+          [value]="store.searchParams().endDate ?? ''"
+          (change)="onEndDate($any($event.target).value)" />
+      </div>
+    </div>
+    <!-- Quick presets -->
+    <div class="date-presets">
+      <button class="preset-btn" (click)="onStartDate(todayStr); onEndDate(todayStr)">Today</button>
+      <button class="preset-btn" (click)="onStartDate(weekendStart); onEndDate(weekendEnd)">Weekend</button>
+      <button class="preset-btn" (click)="onStartDate(todayStr); onEndDate(nextWeekStr)">Next 7 days</button>
+    </div>
+  </div>
+
+  <mat-divider />
+
+  <!-- ── Keywords ── -->
+  <div class="filter-section">
+    <label class="section-label">Search keywords</label>
+    <div class="keyword-wrap">
+      <mat-icon class="keyword-icon">label</mat-icon>
+      <input
+        class="keyword-input"
+        type="text"
+        placeholder="furniture, tools, vintage..."
+        [value]="keywords"
+        (input)="onKeywords($any($event.target).value)"
+        aria-label="Search keywords"
+      />
+    </div>
+    <p class="keyword-hint">Filters listings by title, description, or address.</p>
+  </div>
+
+  <!-- ── Sources ── -->
+  @if (availableSources.length > 0) {
+    <mat-divider />
+    <div class="filter-section">
+      <label class="section-label">Sources</label>
+      <div class="type-chips">
+        @for (src of availableSources; track src) {
+          <button
+            class="type-chip source-chip"
+            [class.excluded]="excludedSources.includes(src)"
+            (click)="onToggleSource(src)"
+          >
+            {{ sourceLabel(src) }}
+          </button>
+        }
+      </div>
+      <p class="keyword-hint">Toggle sources on/off.</p>
+    </div>
+  }
+</div>

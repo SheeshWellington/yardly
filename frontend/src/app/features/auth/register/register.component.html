@@ -1,0 +1,78 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img src="/assets/logo.png" alt="Yardly" />
+      <span>Yardly</span>
+    </div>
+    <h1>Create account</h1>
+
+    <div class="error-banner" *ngIf="error()">{{ error() }}</div>
+
+    <form (ngSubmit)="submit()" #f="ngForm">
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          autocomplete="email"
+          required
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+          placeholder="Minimum 8 characters"
+        />
+        <div class="strength-bar" *ngIf="password.length > 0">
+          <div class="strength-fill" [class]="passwordStrength"></div>
+          <span class="strength-label">{{ passwordStrength }}</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input
+          id="confirm"
+          type="password"
+          name="confirm"
+          [(ngModel)]="confirm"
+          autocomplete="new-password"
+          required
+          placeholder="Re-enter your password"
+        />
+      </div>
+
+      <div class="field">
+        <label for="inviteCode">Invite code <span class="optional">(if required)</span></label>
+        <input
+          id="inviteCode"
+          type="text"
+          name="inviteCode"
+          [(ngModel)]="inviteCode"
+          autocomplete="off"
+          placeholder="Leave blank if not required"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading()">
+        <span *ngIf="!loading()">Create account</span>
+        <span *ngIf="loading()" class="spinner"></span>
+      </button>
+    </form>
+
+    <p class="switch-link">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</div>

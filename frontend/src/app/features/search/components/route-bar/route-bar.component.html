@@ -1,0 +1,22 @@
+<div class="route-bar">
+  <div class="route-info">
+    <mat-icon class="route-icon">alt_route</mat-icon>
+    <span class="stop-count">{{ stopCount }} {{ stopCount === 1 ? 'stop' : 'stops' }}</span>
+    @if (routeStats) {
+      <span class="route-stats">· {{ routeStats.distance }} · ~{{ routeStats.duration }}</span>
+    }
+  </div>
+  <div class="route-actions">
+    <button class="clear-btn" (click)="clearRoute()">
+      <mat-icon>close</mat-icon>
+      Clear
+    </button>
+    <button class="share-btn" [class.copied]="copied()" (click)="shareRoute()" title="Share route">
+      <mat-icon>{{ copied() ? 'check' : 'share' }}</mat-icon>
+    </button>
+    <button class="plan-btn" (click)="planRoute()">
+      <mat-icon>open_in_new</mat-icon>
+      Google Maps
+    </button>
+  </div>
+</div>

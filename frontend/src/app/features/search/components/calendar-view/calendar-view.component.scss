@@ -1,0 +1,158 @@
+.calendar-wrap {
+  padding: 10px 14px 12px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+// ── Month nav ─────────────────────────────────────────────────────────────────
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.month-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  letter-spacing: -0.2px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  cursor: pointer;
+  transition: background .15s;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--color-muted); }
+
+  &:hover {
+    background: var(--color-primary-subtle);
+    mat-icon { color: var(--color-primary); }
+  }
+}
+
+// ── Grid ──────────────────────────────────────────────────────────────────────
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekday-header {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-muted);
+  letter-spacing: .5px;
+  padding: 2px 0 6px;
+  text-transform: uppercase;
+}
+
+// ── Day cell ──────────────────────────────────────────────────────────────────
+.day-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 5px 2px 4px;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  transition: background .12s;
+  user-select: none;
+
+  &.has-sales {
+    cursor: pointer;
+    &:hover { background: var(--color-hover-tint); }
+  }
+
+  &.out-of-month {
+    opacity: 0.25;
+  }
+
+  &.is-today:not(.selected) {
+    background: var(--color-primary-subtle);
+    .day-num { color: var(--color-primary); font-weight: 800; }
+  }
+
+  &.selected {
+    background: var(--color-primary) !important;
+    border-radius: var(--radius-sm);
+    .day-num  { color: #fff; }
+    .weather-temp { color: rgba(255,255,255,0.85); }
+    .sale-dot { background: rgba(255,255,255,0.25); color: #fff; }
+  }
+}
+
+.day-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-on-surface);
+  line-height: 1;
+}
+
+// Weather emoji + temp
+.weather-emoji {
+  font-size: 15px;
+  line-height: 1;
+  // Prevent emoji being affected by color filters
+  filter: none;
+}
+
+.weather-temp {
+  font-size: 9px;
+  color: var(--color-muted);
+  line-height: 1;
+  font-weight: 500;
+}
+
+// Sale count badge
+.sale-dot {
+  min-width: 16px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  letter-spacing: 0;
+}
+
+// ── Active date hint ──────────────────────────────────────────────────────────
+.cal-active-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 5px 8px 5px 10px;
+  background: var(--color-primary-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.clear-date-btn {
+  display: flex;
+  align-items: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--color-primary);
+  mat-icon { font-size: 14px; width: 14px; height: 14px; }
+}

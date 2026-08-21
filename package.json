@@ -1,0 +1,12 @@
+{
+  "name": "yardsale-finder",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && npm run build && cd ../backend && npm run build",
+    "start": "cd backend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run start",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install"
+  }
+}

@@ -1,0 +1,62 @@
+<div class="results-list">
+  <!-- Indeterminate progress bar -->
+  <div class="loading-bar" [class.loading-bar--active]="store.loading()">
+    <div class="loading-bar-track"></div>
+  </div>
+
+  <!-- Scrollable body -->
+  <div class="scroll-body">
+    <!-- Loading skeletons -->
+    @if (store.loading()) {
+      @for (s of skeletons; track $index) {
+        <div class="skeleton-card" [style.--nth]="$index">
+          <div class="skeleton skel-thumb"></div>
+          <div class="skel-content">
+            <div class="skeleton skel-badge"></div>
+            <div class="skeleton skel-title"></div>
+            <div class="skeleton skel-line"></div>
+            <div class="skeleton skel-line short"></div>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- Error state -->
+    @if (store.error() && !store.loading()) {
+      <div class="error-state">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ store.error() }}</p>
+        <button class="retry-btn" (click)="store.search()">Retry</button>
+      </div>
+    }
+
+    <!-- Empty state -->
+    @if (!store.loading() && !store.error() && store.locationReady() && store.filteredSales().length === 0) {
+      <app-empty-state [radius]="store.searchParams().radius" />
+    }
+
+    <!-- Results -->
+    @if (!store.loading()) {
+      @for (sale of store.filteredSales(); track sale.id; let i = $index) {
+        <app-sale-card
+          [style.--i]="i < 14 ? i : 14"
+          [sale]="sale"
+          [isHovered]="store.hoveredSaleId() === sale.id"
+          [isSelected]="store.selectedSaleId() === sale.id"
+          [isFavorite]="store.isFavorite(sale.id)"
+          [isInRoute]="store.isInRoute(sale.id)"
+          [keyword]="store.searchParams().keywords || ''"
+          (clicked)="onCardClick($event)"
+          (hovered)="onCardHover($event)"
+          (favoriteToggled)="store.toggleFavorite($event)"
+          (routeToggled)="store.toggleRoute($event)"
+        />
+      }
+    }
+  </div>
+
+  <!-- Route bar -->
+  @if (store.routeSaleIds().length > 0) {
+    <app-route-bar [store]="store" />
+  }
+</div>

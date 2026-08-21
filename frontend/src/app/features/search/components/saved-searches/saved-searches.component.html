@@ -1,0 +1,71 @@
+<div class="modal-backdrop" [@backdrop] (click)="close()"></div>
+<div class="modal" [@modal] role="dialog" aria-modal="true" aria-label="Saved Searches">
+  <div class="modal-header">
+    <h2>Search Alerts</h2>
+    <button class="close-btn" (click)="close()" aria-label="Close">&#x2715;</button>
+  </div>
+
+  <!-- Save current search -->
+  <div class="save-row">
+    <input
+      type="text"
+      class="label-input"
+      [(ngModel)]="newLabel"
+      placeholder="Label (e.g. Home, Work)"
+      maxlength="80"
+      (keydown.enter)="saveCurrentSearch()"
+    />
+    <button class="btn-primary" (click)="saveCurrentSearch()" [disabled]="!newLabel.trim() || saveLoading()">
+      @if (saveLoading()) { <span class="spinner"></span> } @else { Save current }
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="error-banner">{{ error() }}</div>
+  }
+
+  <!-- List -->
+  @if (loading()) {
+    <div class="list-empty">Loading...</div>
+  } @else if (searches().length === 0) {
+    <div class="list-empty">No alerts saved yet. Search for an area, then save it above to get notified of new sales.</div>
+  } @else {
+    <ul class="search-list">
+      @for (s of searches(); track s.id) {
+        <li class="search-item">
+          <div class="search-info">
+            <span class="search-label">{{ s.label }}</span>
+            <span class="search-meta">{{ s.radius }} mi radius</span>
+            @if (s.last_notified_at) {
+              <span class="search-meta">Last alerted: {{ s.last_notified_at | date:'MMM d' }}</span>
+            }
+          </div>
+          <div class="search-actions">
+            <button class="icon-btn" (click)="runSearch(s)" title="Search now">
+              <mat-icon>search</mat-icon>
+            </button>
+            <button class="icon-btn danger" (click)="delete(s.id)" title="Delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- Push notifications -->
+  @if (push.supported()) {
+    <div class="push-row">
+      <mat-icon class="push-icon">notifications</mat-icon>
+      <span class="push-label">Browser notifications</span>
+      <button
+        class="push-toggle"
+        [class.active]="push.subscribed()"
+        (click)="togglePush()"
+        [disabled]="push.loading()"
+      >
+        {{ push.subscribed() ? 'Enabled' : 'Enable' }}
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,149 @@
+<div class="drawer-backdrop" [@backdrop] (click)="closed.emit()"></div>
+
+<aside class="drawer" [@drawer] role="dialog" [attr.aria-label]="sale.title">
+  <!-- Header -->
+  <div class="drawer-header">
+    <div class="header-top">
+      <span class="type-badge" [attr.data-type]="sale.saleType">{{ typeLabel }}</span>
+      <div class="header-actions">
+        <button
+          class="drawer-action-btn route-btn"
+          [class.active]="isInRoute"
+          (click)="routeToggled.emit(sale.id)"
+          [attr.aria-label]="isInRoute ? 'Remove from route' : 'Add to route'"
+        >
+          <mat-icon>{{ isInRoute ? 'directions' : 'add_road' }}</mat-icon>
+          {{ isInRoute ? 'In Route' : 'Add to Route' }}
+        </button>
+        <button
+          class="drawer-action-btn going-btn"
+          [class.active]="saleData.going"
+          (click)="toggleGoing()"
+          [attr.aria-label]="saleData.going ? 'Mark as not going' : 'Mark as going'"
+        >
+          <mat-icon>{{ saleData.going ? 'event_available' : 'event' }}</mat-icon>
+          {{ saleData.going ? 'Going' : 'Going?' }}
+        </button>
+        <button
+          class="drawer-action-btn fav-btn"
+          [class.active]="isFavorite"
+          (click)="favoriteToggled.emit(sale.id)"
+          [attr.aria-label]="isFavorite ? 'Remove from saved' : 'Save'"
+        >
+          <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+          {{ isFavorite ? 'Saved' : 'Save' }}
+        </button>
+        <button class="close-btn" (click)="closed.emit()" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+    <h2 class="sale-title">{{ sale.title }}</h2>
+    <div class="distance-pill">
+      <mat-icon>near_me</mat-icon>
+      {{ sale.distance | distance }} away
+    </div>
+  </div>
+
+  <!-- Image gallery -->
+  @if (sale.images && sale.images.length > 0) {
+    <div class="gallery">
+      <img
+        [src]="sale.images[currentImageIndex]"
+        [alt]="sale.title + ' photo ' + (currentImageIndex + 1)"
+        class="gallery-image"
+      />
+      @if (sale.images.length > 1) {
+        <div class="gallery-controls">
+          <button class="gallery-btn" (click)="prevImage()" [disabled]="currentImageIndex === 0">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <span class="gallery-count">{{ currentImageIndex + 1 }} / {{ sale.images.length }}</span>
+          <button class="gallery-btn" (click)="nextImage()" [disabled]="currentImageIndex === sale.images.length - 1">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Body -->
+  <div class="drawer-body">
+    <!-- Location -->
+    <div class="info-row">
+      <mat-icon class="info-icon">location_on</mat-icon>
+      <div>
+        <p class="info-label">Address</p>
+        <p class="info-value">{{ sale.address }}</p>
+      </div>
+    </div>
+
+    <!-- Date / time -->
+    <div class="info-row">
+      <mat-icon class="info-icon">event</mat-icon>
+      <div>
+        <p class="info-label">When</p>
+        <p class="info-value">{{ dateDisplay }}</p>
+        @if (timeDisplay) {
+          <p class="info-sub">{{ timeDisplay }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Description -->
+    @if (sale.description) {
+      <div class="description-block">
+        <p class="section-label">Description</p>
+        <p class="description-text">{{ sale.description }}</p>
+      </div>
+    }
+
+    <!-- Sources -->
+    <div class="sources-block">
+      <p class="section-label">Listed on</p>
+      <div class="source-links">
+        @for (src of sale.sources; track src) {
+          <a [href]="sale.sourceUrl" target="_blank" rel="noopener" class="source-link" [attr.data-source]="src">
+            <mat-icon>open_in_new</mat-icon>
+            {{ sourceLabel(src) }}
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="notes-block">
+      <p class="section-label">My Notes</p>
+      <textarea
+        class="notes-textarea"
+        [(ngModel)]="notesValue"
+        (ngModelChange)="onNotesChange()"
+        placeholder="Add a note..."
+        rows="3"
+      ></textarea>
+    </div>
+
+    <!-- Attended -->
+    @if (isPast) {
+      <div class="attended-block">
+        <label class="attended-label">
+          <input type="checkbox" [checked]="saleData.attended" (change)="toggleAttended()" />
+          Attended this sale
+        </label>
+      </div>
+    }
+  </div>
+
+  <!-- Footer CTA -->
+  <div class="drawer-footer">
+    <a
+      [href]="directionsUrl"
+      target="_blank"
+      rel="noopener"
+      class="directions-btn"
+    >
+      <mat-icon>directions</mat-icon>
+      Get Directions
+    </a>
+  </div>
+</aside>

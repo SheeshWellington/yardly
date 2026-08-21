@@ -1,0 +1,54 @@
+<div class="modal-backdrop" [@backdrop] (click)="close()"></div>
+<div class="modal" [@modal] role="dialog" aria-modal="true" aria-label="Data Sources">
+  <div class="modal-header">
+    <h2>Data Sources</h2>
+    <button class="close-btn" (click)="close()" aria-label="Close">&#x2715;</button>
+  </div>
+
+  <p class="modal-subtitle">Choose which sources to search. Disabled sources are skipped entirely, which can speed up results.</p>
+
+  <div class="source-list">
+    @for (src of standardSources; track src.name) {
+      <div class="source-row">
+        <div class="source-info">
+          <div class="source-name-row">
+            <span class="source-name">{{ src.label }}</span>
+            @if (src.limited) {
+              <span class="limited-badge">Limited</span>
+            }
+          </div>
+          <span class="source-desc">{{ src.description }}</span>
+        </div>
+        <label class="toggle-wrap" [attr.aria-label]="'Toggle ' + src.label">
+          <input type="checkbox" [checked]="prefs.isEnabled(src.name)" (change)="toggle(src.name)" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+    }
+  </div>
+
+  <div class="section-divider">
+    <span class="section-label">Cookie-Required</span>
+  </div>
+
+  <div class="source-list">
+    @for (src of cookieSources; track src.name) {
+      <div class="source-row">
+        <div class="source-info">
+          <span class="source-name">{{ src.label }}</span>
+          <span class="source-desc">{{ src.description }}</span>
+        </div>
+        <label class="toggle-wrap" [attr.aria-label]="'Toggle ' + src.label">
+          <input type="checkbox" [checked]="prefs.isEnabled(src.name)" (change)="toggle(src.name)" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+    }
+  </div>
+
+  <p class="modal-hint">Changes take effect on your next search.</p>
+
+  <div class="modal-actions">
+    <button class="btn-primary" (click)="close()">Done</button>
+  </div>
+</div>

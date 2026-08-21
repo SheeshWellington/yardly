@@ -1,0 +1,103 @@
+<div class="modal-backdrop" [@backdrop] (click)="close()"></div>
+<div class="modal" [@modal] role="dialog" aria-modal="true" aria-label="Submit a Sale">
+  <div class="modal-header">
+    <h2>Add a Sale</h2>
+    <button class="close-btn" (click)="close()" aria-label="Close">&#x2715;</button>
+  </div>
+
+  @if (success()) {
+    <div class="success-state">
+      <span class="success-icon">&#x2713;</span>
+      <p>Sale submitted! It will appear in search results.</p>
+    </div>
+  } @else {
+    <div class="field">
+      <label for="ss-title">Title <span class="required">*</span></label>
+      <input id="ss-title" type="text" [(ngModel)]="title" maxlength="120" placeholder="e.g. Big Garage Sale This Weekend!" />
+    </div>
+
+    <div class="field">
+      <label for="ss-address">Address <span class="required">*</span></label>
+      <div class="address-autocomplete">
+        <input
+          id="ss-address"
+          type="text"
+          [(ngModel)]="address"
+          (ngModelChange)="onAddressInput($event)"
+          (keydown)="onAddressKeydown($event)"
+          (focus)="showAddressSuggestions = addressSuggestions.length > 0"
+          placeholder="123 Main St, Springfield, IL 62701"
+          autocomplete="off"
+        />
+        @if (showAddressSuggestions) {
+          <ul class="address-suggestions" role="listbox">
+            @for (s of addressSuggestions; track s.label; let i = $index) {
+              <li
+                class="address-suggestion-item"
+                [class.active]="i === addressActiveIndex"
+                role="option"
+                (mousedown)="selectAddressSuggestion(s)"
+              >
+                <svg class="suggestion-pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                </svg>
+                <span>{{ s.label }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <span class="field-hint">Full address helps place the pin accurately.</span>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="ss-start">Start Date <span class="required">*</span></label>
+        <input id="ss-start" type="date" [(ngModel)]="startDate" [min]="today" />
+      </div>
+      <div class="field">
+        <label for="ss-end">End Date</label>
+        <input id="ss-end" type="date" [(ngModel)]="endDate" [min]="startDate || today" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Sale Type</label>
+      <div class="type-chips">
+        @for (t of saleTypes; track t.value) {
+          <button
+            type="button"
+            class="type-chip"
+            [class.active]="saleType === t.value"
+            (click)="saleType = t.value"
+          >{{ t.label }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ss-desc">Description</label>
+      <textarea id="ss-desc" [(ngModel)]="description" rows="3" maxlength="1000" placeholder="What items will be for sale? Any special details..."></textarea>
+    </div>
+
+    <div class="field">
+      <label for="ss-img">Image URL</label>
+      <input id="ss-img" type="url" [(ngModel)]="imageUrl" placeholder="https://..." />
+    </div>
+
+    @if (error()) {
+      <div class="error-banner">{{ error() }}</div>
+    }
+
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="close()">Cancel</button>
+      <button class="btn-primary" (click)="submit()" [disabled]="!canSubmit">
+        @if (loading()) {
+          <span class="spinner"></span>
+        } @else {
+          Submit Sale
+        }
+      </button>
+    </div>
+  }
+</div>

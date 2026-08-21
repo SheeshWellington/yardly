@@ -1,0 +1,57 @@
+<div class="calendar-wrap">
+  <!-- Month navigation -->
+  <div class="cal-header">
+    <button class="nav-btn" (click)="prevMonth()" aria-label="Previous month">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <span class="month-label">{{ monthLabel() }}</span>
+    <button class="nav-btn" (click)="nextMonth()" aria-label="Next month">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+    @if (store.sales().length > 0) {
+      <button class="nav-btn export-btn" (click)="exportICS()" title="Export to calendar (.ics)">
+        <mat-icon>download</mat-icon>
+      </button>
+    }
+  </div>
+
+  <!-- Day-of-week headers -->
+  <div class="cal-grid" [@calMonth]="calState()">
+    @for (wd of WEEKDAYS; track wd) {
+      <div class="weekday-header">{{ wd }}</div>
+    }
+
+    <!-- Day cells -->
+    @for (day of calendarDays(); track day.date) {
+      <div
+        class="day-cell"
+        [class.out-of-month]="!day.inMonth"
+        [class.is-today]="day.isToday"
+        [class.has-sales]="day.saleCount > 0"
+        [class.selected]="isSelected(day)"
+        (click)="selectDay(day)"
+        [attr.aria-label]="day.date + (day.saleCount ? ', ' + day.saleCount + ' sale(s)' : '')"
+      >
+        <span class="day-num">{{ day.dayNum }}</span>
+
+        @if (day.inMonth && weather.getDay(day.date); as fc) {
+          <span class="weather-emoji">{{ weather.icon(fc.code) }}</span>
+          <span class="weather-temp">{{ fc.high }}°</span>
+        }
+
+        @if (day.saleCount > 0) {
+          <span class="sale-dot" [class.selected]="isSelected(day)">{{ day.saleCount }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (store.selectedCalendarDate()) {
+    <div class="cal-active-hint">
+      <span>{{ formatSelectedDate(store.selectedCalendarDate()!) }}</span>
+      <button class="clear-date-btn" (click)="store.selectedCalendarDate.set(null)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+</div>

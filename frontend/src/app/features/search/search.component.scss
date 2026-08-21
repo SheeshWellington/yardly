@@ -1,0 +1,534 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+// ── Header ──────────────────────────────────────────────────────────────────
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 88px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+app-search-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  height: 90px;
+  width: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--color-muted);
+    transition: color .15s;
+  }
+
+  &:hover {
+    background: var(--color-primary-subtle);
+    border-color: var(--color-primary);
+    mat-icon { color: var(--color-primary); }
+  }
+}
+
+// ── User menu ────────────────────────────────────────────────────────────────
+.user-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.user-avatar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.2s;
+
+  &:hover { background: var(--color-primary-dark); }
+}
+
+.cookie-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-surface);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  min-width: 200px;
+  z-index: 200;
+  overflow: hidden;
+}
+
+.dropdown-email {
+  padding: 12px 16px 8px;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  color: var(--color-on-surface);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--color-muted);
+  }
+
+  &:hover {
+    background: var(--color-hover-tint);
+    mat-icon { color: var(--color-primary); }
+  }
+
+  &.logout:hover {
+    background: rgba(198, 40, 40, 0.08);
+    mat-icon { color: var(--color-error); }
+  }
+}
+
+.cookie-badge {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: var(--color-border);
+  margin: 2px 0;
+}
+
+
+// ── Source error banner ──────────────────────────────────────────────────────
+.source-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: var(--color-warning-bg);
+  border-bottom: 1px solid var(--color-warning-border);
+  font-size: 12px;
+  color: var(--color-warning-text);
+  flex-shrink: 0;
+  z-index: 9;
+}
+
+// ── Main layout — CSS Grid ────────────────────────────────────────────────────
+.main-layout {
+  display: grid;
+  grid-template-columns: 296px 360px 1fr;
+  grid-template-areas: "filters list map";
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+  transition: grid-template-columns .2s ease;
+
+  &.filters-collapsed {
+    grid-template-columns: 0px 360px 1fr;
+  }
+}
+
+.filter-panel-col {
+  grid-area: filters;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+
+  &.panel-hidden { opacity: .5; pointer-events: none; }
+}
+
+.results-col {
+  grid-area: list;
+  overflow: visible;  // allow the toggle button to hang left into filter panel area
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border);
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.panel-toggle {
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background .15s, box-shadow .15s;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--color-muted);
+  }
+
+  &:hover {
+    background: var(--color-primary-subtle);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    mat-icon { color: var(--color-primary); }
+  }
+}
+
+.map-col {
+  grid-area: map;
+  position: relative;
+  overflow: hidden;
+}
+
+// ── Unified results header (count text + action buttons) ─────────────────────
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.count-text {
+  font-size: 13px;
+  color: var(--color-muted);
+  strong { color: var(--color-on-surface); font-weight: 600; }
+}
+
+.header-btns {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.list-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--color-muted);
+  }
+
+  &:hover {
+    background: var(--color-primary-subtle);
+    border-color: var(--color-primary);
+    mat-icon { color: var(--color-primary); }
+  }
+
+  &.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    mat-icon { color: #fff; }
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 1023px) {
+  .main-layout {
+    grid-template-columns: 340px 1fr;
+    grid-template-areas: "list map";
+  }
+
+  .filter-panel-col { display: none; }
+}
+
+@media (min-width: 768px) {
+  .mobile-tab-bar { display: none; }
+  .header-toggle-btn { display: none; }
+}
+
+@media (max-width: 767px) {
+  // ── Fixed header ──────────────────────────────────────────────────────────
+  .app-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 6px 12px;
+    height: auto;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;  // right-aligns the icon row
+    box-shadow: var(--shadow-sm);
+  }
+
+  // Search bar drops to its own full-width row (below the icon buttons)
+  app-search-bar {
+    flex: none;
+    flex-basis: 100%;
+    order: 1;
+    min-width: 0;
+    overflow: hidden;
+    max-height: 50px;
+    transition: max-height .2s ease, opacity .2s ease;
+  }
+
+  // Collapsed: slide search bar away
+  .header-collapsed app-search-bar {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // Reserve space for fixed header
+  .app-shell { padding-top: 98px; }           // expanded: icons (48px) + search (44px) + gaps/padding
+  .header-collapsed { padding-top: 52px; }    // collapsed: just the icons row
+
+  .brand { display: none; }
+  .panel-toggle { display: none; }
+
+  // ── Mobile header toggle button ────────────────────────────────────────────
+  .header-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    cursor: pointer;
+    flex-shrink: 0;
+    order: 0;
+    margin-right: auto;   // pushes theme-toggle + avatar to the right
+    transition: background .15s;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: var(--color-muted);
+    }
+
+    &:hover {
+      background: var(--color-primary-subtle);
+      mat-icon { color: var(--color-primary); }
+    }
+  }
+
+  .main-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    grid-template-areas: "list";
+    flex: 1;
+    min-height: 0;
+  }
+
+  .filter-panel-col { display: none; }
+  .map-col { display: none; }
+
+  .main-layout.mobile-map {
+    grid-template-areas: "map";
+
+    .results-col { display: none; }
+    .map-col { display: block; grid-area: map; }
+  }
+
+  .main-layout.mobile-calendar {
+    grid-template-areas: "list";
+
+    app-results-list { display: none; }
+    app-calendar-view { display: block; flex: 1; overflow-y: auto; }
+  }
+
+  // ── Tab bar — fixed to bottom of viewport ────────────────────────────────
+  .app-shell { padding-bottom: 60px; }  // reserve space so content doesn't hide behind bar
+
+  .mobile-tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    height: 60px;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--color-muted);
+    font-family: var(--font-base);
+    padding: 0;
+    transition: color .15s;
+    -webkit-tap-highlight-color: transparent;
+
+    mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+    &.active { color: var(--color-primary); }
+    &:active { background: var(--color-primary-subtle); }
+  }
+
+  .tab-label { font-size: 10px; font-weight: 600; letter-spacing: .3px; line-height: 1; }
+
+  // ── Filter sheet ───────────────────────────────────────────────────────────
+  .filter-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 200;
+  }
+
+  .filter-sheet {
+    position: fixed;
+    bottom: 60px;
+    left: 0; right: 0;
+    max-height: 75vh;
+    background: var(--color-surface);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: var(--shadow-lg);
+    z-index: 201;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .filter-sheet-handle {
+    width: 36px; height: 4px;
+    border-radius: 2px;
+    background: var(--color-border);
+    margin: 10px auto 6px;
+    flex-shrink: 0;
+  }
+
+  .filter-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 16px 10px;
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  .filter-sheet-title { font-size: 15px; font-weight: 700; color: var(--color-on-surface); }
+
+  .filter-sheet-close {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: var(--color-bg); border-radius: 50%; cursor: pointer;
+
+    mat-icon { font-size: 20px; color: var(--color-muted); }
+    &:hover { background: var(--color-border); }
+  }
+
+  .filter-sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+}
+

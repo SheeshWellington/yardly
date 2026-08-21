@@ -1,0 +1,212 @@
+<div class="app-shell" [class.header-collapsed]="!headerExpanded()">
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <div class="brand">
+      <img src="assets/logo.png" alt="Yardly" class="brand-logo" />
+    </div>
+
+    <!-- Mobile header toggle — hidden on desktop -->
+    <button class="header-toggle-btn" (click)="toggleHeader()" [title]="headerExpanded() ? 'Hide search' : 'Show search'">
+      <mat-icon>{{ headerExpanded() ? 'expand_less' : 'search' }}</mat-icon>
+    </button>
+
+    <app-search-bar
+      class="header-search-bar"
+      [store]="store"
+      (searchTriggered)="onSearchTriggered()"
+    />
+
+    <button
+      class="theme-toggle"
+      (click)="theme.toggle()"
+      [matTooltip]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+
+    <!-- User menu -->
+    <div class="user-menu-wrap">
+      <button class="user-avatar-btn" (click)="toggleUserMenu()" [title]="auth.currentUser()?.email ?? ''">
+        {{ userInitial }}
+        <span class="cookie-dot" *ngIf="showCookieAlert"></span>
+      </button>
+
+      <div class="user-dropdown" [@dropdown] *ngIf="userMenuOpen()">
+        <div class="dropdown-email">{{ auth.currentUser()?.email }}</div>
+        <button class="dropdown-item" (click)="openSavedListings()">
+          <mat-icon>favorite</mat-icon>
+          Saved Listings
+        </button>
+        <button class="dropdown-item" (click)="openSavedSearchesModal()">
+          <mat-icon>notifications_active</mat-icon>
+          Search Alerts
+        </button>
+        <button class="dropdown-item" (click)="openMyListingsModal()">
+          <mat-icon>storefront</mat-icon>
+          My Listings
+        </button>
+        <button class="dropdown-item" (click)="openDataSourcesModal()">
+          <mat-icon>manage_search</mat-icon>
+          Data Sources
+        </button>
+        <button class="dropdown-item" (click)="openFbCookieModal()">
+          <mat-icon>facebook</mat-icon>
+          Facebook Settings
+          <span class="cookie-badge" *ngIf="showCookieAlert">!</span>
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item logout" (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Source error banner ── -->
+  @if (store.sourceErrors().length > 0) {
+    <div class="source-error-banner">
+      <mat-icon style="font-size:16px;width:16px;height:16px;">warning_amber</mat-icon>
+      Some sources are unavailable: {{ store.sourceErrors().join(', ') }} — results may be incomplete.
+    </div>
+  }
+
+  <!-- ── Main layout ── -->
+  <div class="main-layout" [class.filters-collapsed]="filterPanelCollapsed" [class.mobile-map]="mobileView() === 'map'" [class.mobile-calendar]="mobileView() === 'calendar'">
+    <!-- Filter panel — hidden on mobile -->
+    <aside class="filter-panel-col" [class.panel-hidden]="store.loading()">
+      <app-filter-panel [store]="store" (filterChanged)="onSearchTriggered()" />
+    </aside>
+
+    <!-- Results list -->
+    <section class="results-col">
+      <button
+        class="panel-toggle"
+        (click)="toggleFilterPanel()"
+        [title]="filterPanelCollapsed ? 'Expand filters' : 'Collapse filters'"
+      >
+        <mat-icon>{{ filterPanelCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+
+      <!-- Unified header: count + action buttons on one line -->
+      <div class="results-header">
+        <span class="count-text">
+          @if (store.loading()) {
+            Searching all sources...
+          } @else if (!store.locationReady()) {
+            Detecting your location...
+          } @else {
+            <strong>{{ store.filteredSales().length }}</strong>
+            {{ store.filteredSales().length === 1 ? 'sale' : 'sales' }}
+            within <strong>{{ store.searchParams().radius }} mi</strong>
+          }
+        </span>
+        <div class="header-btns">
+          <button
+            class="list-action-btn"
+            [class.active]="showCalendar()"
+            (click)="toggleCalendar()"
+            matTooltip="Toggle calendar"
+          >
+            <mat-icon>calendar_month</mat-icon>
+          </button>
+          @if (auth.isLoggedIn()) {
+            <button
+              class="list-action-btn"
+              (click)="openSubmitSaleModal()"
+              matTooltip="Submit a sale"
+            >
+              <mat-icon>add_location_alt</mat-icon>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (showCalendar()) {
+        <app-calendar-view [store]="store" />
+      }
+
+      <app-results-list [store]="store" />
+    </section>
+
+    <!-- Map -->
+    <section class="map-col">
+      <app-map-view [store]="store" />
+    </section>
+  </div>
+
+  <!-- Mobile tab bar -->
+  <nav class="mobile-tab-bar">
+    <button class="tab-btn" [class.active]="mobileView() === 'list'" (click)="setMobileView('list')">
+      <mat-icon>format_list_bulleted</mat-icon>
+      <span class="tab-label">List</span>
+    </button>
+    <button class="tab-btn" [class.active]="mobileView() === 'calendar'" (click)="setMobileView('calendar')">
+      <mat-icon>calendar_month</mat-icon>
+      <span class="tab-label">Calendar</span>
+    </button>
+    <button class="tab-btn" [class.active]="filterSheetOpen()" (click)="openFilterSheet()">
+      <mat-icon>tune</mat-icon>
+      <span class="tab-label">Filters</span>
+    </button>
+    <button class="tab-btn" [class.active]="mobileView() === 'map'" (click)="setMobileView('map')">
+      <mat-icon>map</mat-icon>
+      <span class="tab-label">Map</span>
+    </button>
+  </nav>
+
+  <!-- Mobile filter sheet -->
+  @if (filterSheetOpen()) {
+    <div class="filter-sheet-backdrop" [@backdrop] (click)="closeFilterSheet()"></div>
+    <div class="filter-sheet" [@sheet] role="dialog" aria-label="Filters">
+      <div class="filter-sheet-handle"></div>
+      <div class="filter-sheet-header">
+        <span class="filter-sheet-title">Filters</span>
+        <button class="filter-sheet-close" (click)="closeFilterSheet()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="filter-sheet-body">
+        <app-filter-panel [store]="store" (filterChanged)="onMobileFilterChanged()" />
+      </div>
+    </div>
+  }
+
+  <!-- Sale detail drawer overlay -->
+  @if (store.selectedSale()) {
+    <app-sale-detail-drawer
+      [sale]="store.selectedSale()!"
+      [isFavorite]="store.isFavorite(store.selectedSale()!.id)"
+      [isInRoute]="store.isInRoute(store.selectedSale()!.id)"
+      (closed)="store.selectSale(null)"
+      (favoriteToggled)="store.toggleFavorite($event)"
+      (routeToggled)="store.toggleRoute($event)"
+    />
+  }
+
+  <!-- FB Cookie Modal -->
+  @if (fbCookieModalOpen()) {
+    <app-fb-cookie (closed)="closeFbCookieModal()" />
+  }
+
+  <!-- Data Sources Modal -->
+  @if (dataSourcesModalOpen()) {
+    <app-data-sources (closed)="closeDataSourcesModal($event)" />
+  }
+
+  <!-- Submit Sale Modal -->
+  @if (submitSaleModalOpen()) {
+    <app-submit-sale (closed)="closeSubmitSaleModal()" (submitted)="closeSubmitSaleModal(); store.search(true)" />
+  }
+
+  <!-- Saved Searches Modal -->
+  @if (savedSearchesModalOpen()) {
+    <app-saved-searches [store]="store" (closed)="closeSavedSearchesModal()" />
+  }
+
+  <!-- My Listings Modal -->
+  @if (myListingsModalOpen()) {
+    <app-my-listings (closed)="closeMyListingsModal()" (changed)="store.search(true)" />
+  }
+
+</div>

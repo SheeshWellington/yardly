@@ -1,0 +1,98 @@
+<div
+  class="sale-card"
+  [class.hovered]="isHovered"
+  [class.selected]="isSelected"
+  (click)="clicked.emit(sale)"
+  (mouseenter)="hovered.emit(sale.id)"
+  (mouseleave)="hovered.emit(null)"
+  role="button"
+  tabindex="0"
+  (keydown.enter)="clicked.emit(sale)"
+  [attr.aria-label]="sale.title + ' — ' + (sale.distance | distance) + ' away'"
+>
+  <!-- Thumbnail -->
+  <div class="thumbnail-col">
+    @if (thumbnail) {
+      <img class="thumbnail" [src]="thumbnail" [alt]="sale.title" loading="lazy" />
+    } @else {
+      <div class="thumbnail-placeholder" [attr.data-type]="sale.saleType">
+        <mat-icon>{{
+          sale.saleType === 'estate' ? 'home' :
+          sale.saleType === 'moving' ? 'local_shipping' :
+          sale.saleType === 'multi-family' ? 'people' :
+          'storefront'
+        }}</mat-icon>
+      </div>
+    }
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <div class="row-top">
+      <span class="type-badge" [attr.data-type]="sale.saleType">{{ typeLabel }}</span>
+      <div class="card-actions">
+        <button
+          class="action-btn route-btn"
+          [class.active]="isInRoute"
+          (click)="onRouteClick($event)"
+          [attr.aria-label]="isInRoute ? 'Remove from route' : 'Add to route'"
+          [title]="isInRoute ? 'Remove from route' : 'Add to route'"
+        >
+          <mat-icon>{{ isInRoute ? 'directions' : 'add_road' }}</mat-icon>
+        </button>
+        <button
+          class="action-btn fav-btn"
+          [class.active]="isFavorite"
+          (click)="onFavoriteClick($event)"
+          [attr.aria-label]="isFavorite ? 'Remove from saved' : 'Save sale'"
+        >
+          <mat-icon>{{ isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <h3 class="title truncate" [innerHTML]="sale.title | highlight: keyword"></h3>
+
+    <div class="address">
+      <mat-icon class="meta-icon">location_on</mat-icon>
+      <span class="truncate" [innerHTML]="sale.address | highlight: keyword"></span>
+    </div>
+
+    <div class="date">
+      <mat-icon class="meta-icon">event</mat-icon>
+      <span>{{ formatDate(sale.startDate, sale.endDate) }}</span>
+      @if (getTimeRange()) {
+        <span class="time">· {{ getTimeRange() }}</span>
+      }
+    </div>
+
+    <!-- Source badges + going badge + weather -->
+    <div class="sources">
+      @for (src of sale.sources; track src) {
+        <span class="source-badge" [attr.data-source]="src">
+          {{ sourceLabels[src] || src }}
+        </span>
+      }
+      @if (saleData.going) {
+        <span class="going-badge">
+          <mat-icon>event_available</mat-icon>Going
+        </span>
+      }
+      @if (saleData.attended && isPast) {
+        <span class="attended-badge">
+          ✓ Attended
+        </span>
+      }
+      @if (weatherForecast) {
+        <span class="weather-hint">
+          <mat-icon>{{ weather.icon(weatherForecast.code) }}</mat-icon>{{ weatherForecast.high }}°F
+        </span>
+      }
+    </div>
+  </div>
+
+  <!-- Selection indicator -->
+  @if (isSelected) {
+    <div class="selected-bar"></div>
+  }
+</div>

@@ -1,0 +1,138 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.results-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// ── Indeterminate progress bar ────────────────────────────────────────────────
+.loading-bar {
+  height: 3px;
+  background: transparent;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.loading-bar-track {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  width: 45%;
+  background: var(--color-primary);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+.loading-bar--active {
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+
+  .loading-bar-track {
+    opacity: 1;
+    animation: progress-slide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes progress-slide {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
+// ── Scrollable body ───────────────────────────────────────────────────────────
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+}
+
+// ── Skeleton loaders ─────────────────────────────────────────────────────────
+.skeleton-card {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--color-border);
+  height: 110px;
+  animation: skel-fade-in 0.3s ease both;
+  animation-delay: calc(var(--nth, 0) * 60ms);
+
+  // Stagger the shimmer so cards animate at slightly different phases
+  .skeleton { animation-delay: calc(var(--nth, 0) * 80ms); }
+
+  .skel-thumb {
+    width: 76px;
+    height: 110px;
+    flex-shrink: 0;
+    border-radius: 0;
+  }
+
+  .skel-content {
+    flex: 1;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .skel-badge { width: 72px; height: 17px; border-radius: 10px; }
+  .skel-title { width: 88%; height: 15px; }
+  .skel-line  { width: 72%; height: 11px; }
+  .short      { width: 48%; }
+}
+
+@keyframes skel-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Error state ──────────────────────────────────────────────────────────────
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  gap: 12px;
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px; height: 40px;
+    color: var(--color-error);
+  }
+
+  p {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin: 0;
+    max-width: 260px;
+  }
+
+  .retry-btn {
+    padding: 8px 20px;
+    background: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font-base);
+    cursor: pointer;
+    &:hover { background: var(--color-primary-dark); }
+  }
+}
